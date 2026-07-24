@@ -1,0 +1,41 @@
+name: Daily Briefing
+
+on:
+  schedule:
+    # 23:00 UTC = 北京时间 07:00
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Init state
+        run: |
+          echo '{"version":1,"lastBriefDate":null,"briefHistory":{},"seenAlerts":{},"alertCountToday":0,"alertDate":null}' > state.json
+
+      - name: Morning brief
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: https://api.deepseek.com
+          LLM_MODEL: deepseek-v4-flash
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          PUSH_CHANNEL: serverchan
+        run: node morning-brief.js
+
+      - name: Event monitor
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: https://api.deepseek.com
+          LLM_MODEL: deepseek-v4-flash
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          PUSH_CHANNEL: serverchan
+        run: node event-monitor.js

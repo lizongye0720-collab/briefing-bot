@@ -1,0 +1,15 @@
+{
+  "name": "briefing-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "个人情报推送系统 — 基于 World Monitor + Ollama，每天早上推送 AI 简报到企业微信",
+  "scripts": {
+    "brief": "node morning-brief.js",
+    "monitor": "node event-monitor.js",
+    "test": "node -e \"import('./pusher.js').then(m => m.sendText('✅ briefing-bot 测试消息'))\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
